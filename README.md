@@ -5,6 +5,8 @@ through the accessibility tree and a screenshot, then clicks, types, scrolls
 and drags inside it. An on-screen "Agent" cursor shows where each pointer
 action lands. You keep using the Mac while it works.
 
+![An agent writes and formats text in TextEdit through ACUA, with the Agent cursor gliding to each control](docs/demo/acua-demo.gif)
+
 It is agent-neutral. Any agent can use it through:
 
 - **an MCP server** (stdio or local HTTP), for Claude Code, Cursor, Codex and
