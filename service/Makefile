@@ -362,7 +362,7 @@ release:
 	$(MAKE) bundle
 	codesign --verify --deep --strict "$(NATIVE_BUILD_DIR)/dist/$(APP_BUNDLE)"
 	rm -rf "$(RELEASE_DIR)" && mkdir -p "$(RELEASE_DIR)"
-	ditto -c -k --keepParent "$(NATIVE_BUILD_DIR)/dist/$(APP_BUNDLE)" "$(RELEASE_ZIP)"
+	ditto -c -k --norsrc --noextattr --keepParent "$(NATIVE_BUILD_DIR)/dist/$(APP_BUNDLE)" "$(RELEASE_ZIP)"
 	cd "$(RELEASE_DIR)" && shasum -a 256 "$(notdir $(RELEASE_ZIP))" | tee "$(notdir $(RELEASE_ZIP)).sha256"
 
 .PHONY: release
