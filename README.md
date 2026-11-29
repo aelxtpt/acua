@@ -50,13 +50,40 @@ permission:
 Reading or sending messages and starting a recording also ask for your
 approval.
 
-## Requirements
+## Install
 
-- macOS 14.4 or later. The build targets the Mac's own architecture.
-- Xcode or the Command Line Tools, with Swift 6, and Python 3.
-- A code-signing identity that belongs to an Apple developer team, such as
-  an Apple Development certificate. The service only accepts clients signed
-  by the same team, so an ad-hoc signature (`-`) builds but cannot be used.
+ACUA needs macOS 14.4 or later. The ready-made build is for Apple silicon;
+on an Intel Mac, [build it from source](#build-from-source).
+
+### Homebrew
+
+```bash
+brew install --cask aelxtpt/tap/acua
+```
+
+### Download
+
+Download `ACUA-<version>-arm64.zip` from the
+[latest release](https://github.com/aelxtpt/acua/releases/latest), unzip it
+and move `AexComputerUseService.app` to `/Applications`.
+
+The app is signed but not notarized by Apple, so macOS blocks it the first
+time. Clear the download flag once:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/AexComputerUseService.app
+```
+
+You can also open it once and allow it under System Settings → Privacy &
+Security → **Open Anyway**. The Homebrew cask does this step for you.
+
+### Build from source
+
+You need Xcode or the Command Line Tools with Swift 6, Python 3, and a
+code-signing identity that belongs to an Apple developer team, such as an
+Apple Development certificate. A free Apple ID is enough. The service only
+accepts clients signed by the same team, so an ad-hoc signature (`-`) builds
+but cannot be used.
 
 To find your identity:
 
@@ -68,10 +95,8 @@ Use the 40-character hash on an "Apple Development" or "Developer ID
 Application" line. If you have none, open Xcode, go to Settings → Accounts,
 add your Apple ID and create an Apple Development certificate.
 
-## Build and install
-
 ```bash
-git clone <this repository> acua
+git clone https://github.com/aelxtpt/acua.git
 ```
 
 ```bash
@@ -86,14 +111,19 @@ The signed app is now at `service/.build/current/dist/AexComputerUseService.app`
 Copy it to your Applications folder:
 
 ```bash
-ditto .build/current/dist/AexComputerUseService.app ~/Applications/AexComputerUseService.app
+ditto .build/current/dist/AexComputerUseService.app /Applications/AexComputerUseService.app
 ```
+
+`make release CODESIGN_IDENTITY=<hash>` builds the same app and zips it into
+`service/.build/release`, as published on the releases page.
+
+### The helper
 
 The MCP helper lives inside the app. The commands below use it often, so keep
 its path in a variable:
 
 ```bash
-ACUA=~/Applications/AexComputerUseService.app/Contents/SharedSupport/AexComputerUseClient.app/Contents/MacOS/AexComputerUseClient
+ACUA=/Applications/AexComputerUseService.app/Contents/SharedSupport/AexComputerUseClient.app/Contents/MacOS/AexComputerUseClient
 ```
 
 You don't need to start anything yourself. The helper launches the service
@@ -165,7 +195,7 @@ Codex reads TOML, so add the server by hand to `~/.codex/config.toml`:
 
 ```toml
 [mcp_servers.acua]
-command = "/Users/<you>/Applications/AexComputerUseService.app/Contents/SharedSupport/AexComputerUseClient.app/Contents/MacOS/AexComputerUseClient"
+command = "/Applications/AexComputerUseService.app/Contents/SharedSupport/AexComputerUseClient.app/Contents/MacOS/AexComputerUseClient"
 args = ["mcp"]
 ```
 
@@ -327,7 +357,9 @@ over its socket. Add it as a path dependency:
 cua-client = { path = "path/to/acua/rust/cua-client" }
 ```
 
-The program must be signed by the same team as the service.
+The program must be signed by the same team as the service. The released
+app is signed by the maintainer's team, so to use the library, build ACUA
+from source with your own identity.
 
 ## Remove ACUA
 
@@ -339,8 +371,16 @@ claude mcp remove --scope user acua
 "$ACUA" hooks uninstall --client claude-code --write
 ```
 
+If you installed it with Homebrew:
+
 ```bash
-rm -rf ~/Applications/AexComputerUseService.app
+brew uninstall --cask acua
+```
+
+Otherwise:
+
+```bash
+rm -rf /Applications/AexComputerUseService.app
 ```
 
 For Cursor or a generic host, `mcp uninstall` takes the same `--client`,

@@ -1,7 +1,8 @@
 # Aex Computer Use (ACUA): macOS computer-use service, MCP helper and tests
 .DEFAULT_GOAL := build
 SWIFTC ?= swiftc
-SWIFTFLAGS ?= -O
+# Swift 6.3's CopyPropagation pass crashes on the *Checks.swift sources.
+SWIFTFLAGS ?= -O -Xfrontend -enable-copy-propagation=false
 SWIFT_MODULE_CACHE ?= /private/tmp/cua-swift-module-cache
 MACOSX_DEPLOYMENT_TARGET ?= 14.4
 SWIFT_TARGET ?= $(shell uname -m)-apple-macosx$(MACOSX_DEPLOYMENT_TARGET)
@@ -350,6 +351,21 @@ bundle: build
 	python3 verify_deployment.py $(BIN) --bundle "$(APP_BUNDLE)" --target "$(SWIFT_TARGET)" --minimum "$(MACOSX_DEPLOYMENT_TARGET)"
 
 .PHONY: bundle
+
+# A zip of the signed app for GitHub Releases and the Homebrew cask. The app is
+# signed with CODESIGN_IDENTITY but not notarized.
+ACUA_VERSION = $(shell cat VERSION)
+RELEASE_DIR ?= $(CURDIR)/.build/release
+RELEASE_ZIP = $(RELEASE_DIR)/ACUA-$(ACUA_VERSION)-$(shell uname -m).zip
+release:
+	@test "$(CODESIGN_IDENTITY)" != "-" || { echo "release: set CODESIGN_IDENTITY to an Apple team identity hash" >&2; exit 1; }
+	$(MAKE) bundle
+	codesign --verify --deep --strict "$(NATIVE_BUILD_DIR)/dist/$(APP_BUNDLE)"
+	rm -rf "$(RELEASE_DIR)" && mkdir -p "$(RELEASE_DIR)"
+	ditto -c -k --keepParent "$(NATIVE_BUILD_DIR)/dist/$(APP_BUNDLE)" "$(RELEASE_ZIP)"
+	cd "$(RELEASE_DIR)" && shasum -a 256 "$(notdir $(RELEASE_ZIP))" | tee "$(notdir $(RELEASE_ZIP)).sha256"
+
+.PHONY: release
 
 cursor-artwork-test:
 	$(SWIFTC) $(SWIFTFLAGS) $(DEPLOYMENT_FLAGS) -parse-as-library -module-cache-path $(SWIFT_MODULE_CACHE) -o /tmp/cua-cursor-artwork-tests CursorArtwork.swift ../test/cursor-artwork.swift
