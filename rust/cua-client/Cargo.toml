@@ -2,6 +2,7 @@
 name = "cua-client"
 version = "0.4.6"
 edition = "2021"
+license = "MIT"
 description = "Embeddable Unix socket client for the ACUA macOS computer-use service"
 publish = false
 

@@ -365,3 +365,9 @@ bash test/all.sh --list
 ```bash
 bash test/all.sh --group 1
 ```
+
+## License
+
+ACUA is released under the [MIT License](LICENSE). The third-party libraries
+it bundles keep their own licenses, which the build copies to
+`service/.build/current/dist/Licenses`.
