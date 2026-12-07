@@ -86,6 +86,12 @@ final class ControllerNativeUsageRuntime: Sendable {
         }
     }
     func clearStoppedByUser(_ identifier:String){bindings.manager.clearStoppedByUser(for:identifier)}
+    /// A turn's end takes the agent cursor off the app. The controller stays
+    /// active: the next turn's first call shows the cursor again.
+    func hideCursor(_ identifier:String){
+        guard let instance=bindings.manager.instance(for:identifier) else{return}
+        Task{@MainActor in instance.controller.owner.virtualCursor?.hide()}
+    }
 
     /// Service shutdown. A native controller keeps the app's invented
     /// activation (synthetic focus) until it is deactivated, and its focus

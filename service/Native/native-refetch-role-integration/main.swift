@@ -596,8 +596,14 @@ enum Dispatch {
         let turn = ComputerUseTelemetryContext.snapshot()
         agentTurns.recordUse(bundle, threadID: turn.agentSessionID, turnID: turn.agentTurnID)
     }
+    /// The apps returned are those no other session still uses, so hiding the
+    /// agent cursor over them cannot take it away from a turn still at work.
     private static func sessionEnded(threadID: String, turnID: String?) {
-        for bundle in agentTurns.end(threadID: threadID, turnID: turnID) { AppSessions.shared.clearStoppedByUser(bundle); nativeUsage.clearStoppedByUser(bundle) }
+        for bundle in agentTurns.end(threadID: threadID, turnID: turnID) {
+            AppSessions.shared.clearStoppedByUser(bundle); nativeUsage.clearStoppedByUser(bundle)
+            Actions.hideCursor(for: bundle)
+            nativeUsage.hideCursor(bundle)
+        }
         DispatchQueue.main.async { endAuthenticatedTurn(threadID) }
     }
 

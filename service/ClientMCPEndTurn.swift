@@ -17,7 +17,8 @@ enum AcuaRunningService {
 
 /// The `end_turn` MCP tool. Any agent, with or without hooks, calls it when its
 /// turn is over; the service then lifts a "stopped by the user" lock for the
-/// apps that turn used, drops the turn's audio and closes its PIP.
+/// apps that turn used, hides the agent cursor over them, drops the turn's
+/// audio and closes its PIP.
 struct AcuaMCPEndTurnTool: Sendable {
     enum Delivery: Equatable, Sendable {
         case delivered

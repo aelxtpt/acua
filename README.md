@@ -283,6 +283,9 @@ When you take over an app while the agent is using it, for example by
 clicking or typing in it yourself, ACUA pauses the agent's access to that app
 until the agent's turn ends. The next turn can use it again.
 
+When a turn ends, ACUA also hides the agent cursor over the apps that turn
+used, unless another session is still using them.
+
 An agent ends its turn in one of three ways:
 
 - calling the MCP tool `end_turn`;
